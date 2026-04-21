@@ -1,6 +1,8 @@
 package ru.yandex.praktikum.tests;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.openqa.selenium.WebDriver;
@@ -15,13 +17,23 @@ public class OrderPageTest {
 
     private WebDriver driver;
 
-    @ParameterizedTest(name = "[{index}] {0} {1} on {9}")
-    @CsvSource({
-            "Иван, Иванов, ул. Ленина 1, Щелковская, 79991112233, 20.05.2026, сутки, Тестовый заказ 1, chrome",
-            "Иван, Иванов, ул. Ленина 1, Щелковская, 79991112233, 20.05.2026, сутки, Тестовый заказ 1, firefox",
+    @BeforeEach
+    public void setUp() {
+        String browser = System.getProperty("browser", "chrome");
+        driver = createDriver(browser);
+    }
 
-            "Петр, Петров, ул. Мира 10, Кутузовская, 79994445566, 21.05.2026, трое суток, Тестовый заказ 2, chrome",
-            "Петр, Петров, ул. Мира 10, Кутузовская, 79994445566, 21.05.2026, трое суток, Тестовый заказ 2, firefox"
+    @AfterEach
+    public void tearDown() {
+        if (driver != null) {
+            driver.quit();
+        }
+    }
+
+    @ParameterizedTest(name = "[{index}] {0} {1}")
+    @CsvSource({
+            "Иван, Иванов, ул. Ленина 1, Щелковская, 79991112233, 20.05.2026, сутки, Тестовый заказ 1",
+            "Петр, Петров, ул. Мира 10, Кутузовская, 79994445566, 21.05.2026, трое суток, Тестовый заказ 2"
     })
     public void testSuccessfulOrder(
             String firstName,
@@ -31,11 +43,8 @@ public class OrderPageTest {
             String phone,
             String date,
             String period,
-            String commentText,
-            String browser
+            String commentText
     ) {
-
-        driver = createDriver(browser);
 
         MainPage mainPage = new MainPage(driver);
         OrderPage orderPage = new OrderPage(driver);
@@ -59,8 +68,6 @@ public class OrderPageTest {
         orderPage.confirmOrder();
 
         assertTrue(orderPage.isOrderSuccessDisplayed());
-
-        driver.quit();
     }
 
     private WebDriver createDriver(String browser) {
